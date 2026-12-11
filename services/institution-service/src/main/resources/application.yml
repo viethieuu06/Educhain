@@ -1,0 +1,22 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: institution-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/institution_db
+    username: educhain
+    password: educhain
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+
+educhain:
+  urls:
+    signing: http://localhost:8084
+  security:
+    public-paths: /api/institutions/register
+
+management:
+  endpoints.web.exposure.include: health

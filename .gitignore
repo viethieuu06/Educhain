@@ -1,0 +1,10 @@
+target/
+node_modules/
+.next/
+data/
+*.p12
+*.log
+.env
+.DS_Store
+.idea/
+.vscode/

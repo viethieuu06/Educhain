@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: wallet-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/wallet_db
+    username: educhain
+    password: educhain
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+
+educhain:
+  public-base-url: http://localhost:3000
+  urls:
+    credential: http://localhost:8083
+
+management:
+  endpoints.web.exposure.include: health

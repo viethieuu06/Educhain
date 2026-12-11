@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: credential-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/credential_db
+    username: educhain
+    password: educhain
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: credential-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "vn.edu.actvn.educhain.shared.events"
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 4
+
+educhain:
+  public-base-url: http://localhost:3000
+  urls:
+    identity: http://localhost:8081
+    institution: http://localhost:8082
+    signing: http://localhost:8084
+    blockchain: http://localhost:8085
+    storage: http://localhost:8088
+  ledger:
+    chunk-size: 200
+  outbox:
+    interval-ms: 1000
+
+management:
+  endpoints.web.exposure.include: health

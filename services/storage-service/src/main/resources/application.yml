@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8088}
+
+spring:
+  application:
+    name: storage-service
+
+educhain:
+  storage:
+    mode: minio          # minio | local (local: luu ra thu muc, chi de chay thu)
+    local-dir: ./data/files
+    endpoint: http://localhost:9000
+    access-key: educhain
+    secret-key: educhain-secret
+    bucket: credentials
+
+management:
+  endpoints.web.exposure.include: health

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>vn.edu.actvn.educhain</groupId>
+  <artifactId>educhain-parent</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>EduChain - He thong xac minh van bang dien tu</name>
+
+  <modules>
+    <module>shared-contracts</module>
+    <module>gateway</module>
+    <module>services/identity-service</module>
+    <module>services/institution-service</module>
+    <module>services/credential-service</module>
+    <module>services/signing-service</module>
+    <module>services/blockchain-service</module>
+    <module>services/verification-service</module>
+    <module>services/wallet-service</module>
+    <module>services/storage-service</module>
+    <module>services/notification-service</module>
+    <module>services/audit-service</module>
+  </modules>
+
+  <properties>
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <spring-cloud.version>2023.0.3</spring-cloud.version>
+    <pdfbox.version>3.0.3</pdfbox.version>
+    <bouncycastle.version>1.78.1</bouncycastle.version>
+    <poi.version>5.3.0</poi.version>
+    <minio.version>8.5.12</minio.version>
+    <fabric-gateway.version>1.7.1</fabric-gateway.version>
+    <grpc.version>1.66.0</grpc.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>vn.edu.actvn.educhain</groupId>
+        <artifactId>shared-contracts</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.pdfbox</groupId>
+        <artifactId>pdfbox</artifactId>
+        <version>${pdfbox.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bcpkix-jdk18on</artifactId>
+        <version>${bouncycastle.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.poi</groupId>
+        <artifactId>poi-ooxml</artifactId>
+        <version>${poi.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.minio</groupId>
+        <artifactId>minio</artifactId>
+        <version>${minio.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.hyperledger.fabric</groupId>
+        <artifactId>fabric-gateway</artifactId>
+        <version>${fabric-gateway.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.grpc</groupId>
+        <artifactId>grpc-netty-shaded</artifactId>
+        <version>${grpc.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+</project>

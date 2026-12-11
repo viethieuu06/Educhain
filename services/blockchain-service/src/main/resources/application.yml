@@ -1,0 +1,45 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: blockchain-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/chain_db
+    username: educhain
+    password: educhain
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: blockchain-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.trusted.packages: "vn.edu.actvn.educhain.shared.events"
+        max.poll.interval.ms: 600000
+
+educhain:
+  ledger:
+    mode: local          # local | fabric
+    chunk-size: 200
+    max-attempts: 5
+    backoff-ms: 1000
+  # Chi dung khi mode = fabric (gia tri mac dinh theo fabric-samples/test-network, Org1)
+  fabric:
+    peer-endpoint: localhost:7051
+    override-authority: peer0.org1.example.com
+    channel: edu-channel
+    chaincode: credreg
+    msp-id: Org1MSP
+    tls-cert-path: ${FABRIC_ORG1:/fabric/org1}/peers/peer0.org1.example.com/tls/ca.crt
+    cert-path: ${FABRIC_ORG1:/fabric/org1}/users/User1@org1.example.com/msp/signcerts
+    key-path: ${FABRIC_ORG1:/fabric/org1}/users/User1@org1.example.com/msp/keystore
+
+management:
+  endpoints.web.exposure.include: health
