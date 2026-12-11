@@ -4,7 +4,7 @@ import { api, getSession, hasRole } from '@/lib/api';
 import { REQUEST_STATUS, REVOKE_REASONS, dateTime } from '@/lib/format';
 import { ErrorNote, OtpDialog, ReasonDialog, Tag, useLoad } from '@/components/ui';
 
-/** UC12: lanh dao xet duyet de nghi thu hoi; ghi so cai dong bo. */
+/** UC11: lanh dao xet duyet de nghi thu hoi; ghi so cai dong bo. */
 export default function Revocations() {
   const s = getSession();
   const [list, error, reload] = useLoad(() => api('/api/revocations'));
@@ -22,7 +22,7 @@ export default function Revocations() {
             {(list || []).map((r) => (
               <tr key={r.id}>
                 <td>{r.credential.fullName}<div className="muted">Số hiệu {r.credential.serialNo}</div></td>
-                <td>{REVOKE_REASONS[r.reasonCode]}<div className="muted">{r.reasonText}</div>{r.rejectReason && <div className="muted">Từ chối: {r.rejectReason}</div>}</td>
+                <td>{REVOKE_REASONS[r.reasonCode]}, quyết định {r.decisionNo}<div className="muted">{r.reasonText}</div>{r.rejectReason && <div className="muted">Từ chối: {r.rejectReason}</div>}</td>
                 <td>{r.requestedBy}<div className="muted">{dateTime(r.createdAt)}</div></td>
                 <td><Tag value={r.status} labels={REQUEST_STATUS} />{r.txId && <div className="hash muted">tx {r.txId.slice(0, 12)}…</div>}</td>
                 <td>{hasRole(s, 'SIGNER') && r.status === 'REQUESTED' && (

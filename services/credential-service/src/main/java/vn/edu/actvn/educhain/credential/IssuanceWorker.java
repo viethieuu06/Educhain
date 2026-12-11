@@ -76,8 +76,9 @@ class IssuanceWorker {
             return x;
         });
         if (c.sha256Hash != null) return;   // da ky o lan truoc
+        String replaces = tx.execute(s -> batchService.replacesSerial(c));
         byte[] pdf = renderer.render(new PdfRenderer.Input(c, inst.name(), b.template.degreeTitle, b.decisionNo,
-                batchService.verifyUrl(c.verifyCode)), false);
+                batchService.verifyUrl(c.verifyCode), replaces), false);
         byte[] signed = peers.sign(pdf, b.institutionCode, signerName);
         String hash = Hashing.sha256Hex(signed);
         String fileId = peers.store(signed);

@@ -33,15 +33,27 @@ class PdfRendererTest {
         c.registryNo = "001/KS";
         c.verifyCode = "ABCD2345EFGH";
 
-        byte[] pdf = new PdfRenderer(new ObjectMapper()).render(new PdfRenderer.Input(c, "Học viện Kỹ thuật mật mã",
+        PdfRenderer renderer = new PdfRenderer(new ObjectMapper());
+        // UC07: ban nhap co chu BAN NHAP va khong co ma xac minh
+        byte[] draft = renderer.render(new PdfRenderer.Input(c, "Học viện Kỹ thuật mật mã",
                 "BẰNG KỸ SƯ", "123/QĐ-HVM", "http://localhost:3000/verify?code=ABCD2345EFGH"), true);
+        try (PDDocument doc = Loader.loadPDF(draft)) {
+            String text = new PDFTextStripper().getText(doc);
+            assertTrue(text.contains("BẢN NHÁP"));
+            assertFalse(text.contains("ABCD2345EFGH"), "ban nhap khong duoc co ma xac minh");
+            assertNull(doc.getDocumentInformation().getCustomMetadataValue(PdfRenderer.META_VERIFY_CODE));
+        }
 
+        // Ban phat hanh thay the (UC12): co ma xac minh va ghi chu so hieu van bang cu
+        byte[] pdf = renderer.render(new PdfRenderer.Input(c, "Học viện Kỹ thuật mật mã",
+                "BẰNG KỸ SƯ", "123/QĐ-HVM", "http://localhost:3000/verify?code=ABCD2345EFGH", "KS-2025-0000"), false);
         try (PDDocument doc = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(doc);
             assertTrue(text.contains("Nguyễn Văn An"), text);
             assertTrue(text.contains("BẰNG KỸ SƯ"));
             assertTrue(text.contains("ABCD2345EFGH"));
-            assertTrue(text.contains("BẢN NHÁP"));
+            assertFalse(text.contains("BẢN NHÁP"));
+            assertTrue(text.contains("thay thế văn bằng số hiệu KS-2025-0000"), text);
             assertEquals("ABCD2345EFGH", doc.getDocumentInformation().getCustomMetadataValue(PdfRenderer.META_VERIFY_CODE));
             PDDocumentNameDictionary names = doc.getDocumentCatalog().getNames();
             var spec = names.getEmbeddedFiles().getNames().get("credential.json");

@@ -5,7 +5,7 @@ import { api, getSession, hasRole } from '@/lib/api';
 import { CORRECTION_FIELDS, REQUEST_STATUS, dateTime } from '@/lib/format';
 import { ErrorNote, ReasonDialog, Tag, useLoad } from '@/components/ui';
 
-/** UC17: can bo xu ly yeu cau dinh chinh tu vi van bang. */
+/** UC12: can bo xu ly yeu cau chinh sua, cap lai tu vi van bang. */
 export default function Corrections() {
   const s = getSession();
   const [list, error, reload] = useLoad(() => api('/api/corrections'));

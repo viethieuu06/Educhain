@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 /**
- * UC17 - Yeu cau dinh chinh: nguoi hoc gui tu vi (qua Wallet Service); can bo chap nhan thi tao dot cap moi
+ * UC15, UC12 - Yeu cau chinh sua va cap lai: nguoi hoc gui tu vi (qua Wallet Service); can bo chap nhan thi tao dot cap moi
  * gom mot van bang thay the (replacesId) va di lai quy trinh duyet - ky - ghi so cai.
  */
 @Service

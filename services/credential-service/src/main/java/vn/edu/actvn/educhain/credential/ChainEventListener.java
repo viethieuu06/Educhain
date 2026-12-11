@@ -73,7 +73,7 @@ class ChainEventListener {
         log.info("Dot {} da phat hanh ({} van bang)", b.id, list.size());
     }
 
-    /** UC17: van bang dinh chinh da len so cai -> danh dau van bang cu REPLACED tren so cai va CSDL. */
+    /** UC12: van bang dinh chinh da len so cai -> danh dau van bang cu REPLACED tren so cai va CSDL. */
     private void replaceOld(IssuanceBatch b, Credential fresh) {
         Credential old = credentials.findById(b.replacesCredentialId).orElse(null);
         if (old == null || !Status.ISSUED.equals(old.status)) return;

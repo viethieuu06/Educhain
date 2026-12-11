@@ -9,7 +9,7 @@ import vn.edu.actvn.educhain.shared.web.ApiException;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Quan ly khoa API cho to chuc tuyen dung (UC16, UC03 phan cap khoa). */
+/** Quan ly khoa API cho to chuc tuyen dung (UC04, UC18). */
 @Service
 class ApiClientService {
     private final ApiClientRepository clients;

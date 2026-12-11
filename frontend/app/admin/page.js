@@ -4,7 +4,7 @@ import { api, getSession, hasRole } from '@/lib/api';
 import { BATCH_STATUS, CRED_STATUS, date } from '@/lib/format';
 import { ErrorNote, Tag, useLoad } from '@/components/ui';
 
-/** UC19: so lieu tong hop cho cong quan tri. */
+/** UC20: so lieu tong hop cho cong quan tri. */
 export default function Dashboard() {
   const s = getSession();
   const [stats, error] = useLoad(() => api('/api/stats'));

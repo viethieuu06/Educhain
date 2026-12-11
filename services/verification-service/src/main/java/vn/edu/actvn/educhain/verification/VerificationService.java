@@ -34,7 +34,7 @@ class VerificationService {
     /** Context ghi nhat ky. */
     record Caller(String channel, String clientIp, UUID apiClientId) {}
 
-    // ---------- UC13: theo ma xac minh ----------
+    // ---------- UC16: theo ma xac minh ----------
     Map<String, Object> byCode(String rawCode, Caller caller) {
         String code = rawCode == null ? "" : rawCode.trim().toUpperCase(Locale.ROOT);
         if (!code.matches("[2-9A-HJ-NP-Z]{12}")) {
@@ -52,7 +52,7 @@ class VerificationService {
         return finish(evaluate(cred.get()), caller);
     }
 
-    // ---------- UC14: theo tep PDF ----------
+    // ---------- UC17: theo tep PDF ----------
     Map<String, Object> byFile(byte[] pdf, Caller caller) {
         if (pdf.length < 5 || !new String(pdf, 0, 5).startsWith("%PDF")) {
             throw ApiException.badRequest("NOT_PDF", "Tệp tải lên không phải PDF");
@@ -99,7 +99,7 @@ class VerificationService {
                 .orElseGet(() -> finish(notFound("Không tìm thấy văn bằng với giá trị băm này"), caller));
     }
 
-    // ---------- UC15: lien ket chia se ----------
+    // ---------- QT06: lien ket chia se ----------
     Map<String, Object> byShare(String token, Caller caller) {
         UUID id = peers.resolveShare(token);
         Map<String, Object> cred = peers.credentialById(id).orElseThrow(() -> ApiException.notFound("Văn bằng"));

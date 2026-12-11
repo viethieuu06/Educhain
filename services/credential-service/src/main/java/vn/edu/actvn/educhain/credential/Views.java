@@ -77,6 +77,7 @@ final class Views {
         m.put("credential", credential(r.credential));
         m.put("reasonCode", r.reasonCode);
         m.put("reasonText", r.reasonText);
+        m.put("decisionNo", r.decisionNo);
         m.put("status", r.status);
         m.put("requestedBy", r.requestedBy);
         m.put("createdAt", r.createdAt);

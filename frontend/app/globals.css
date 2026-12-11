@@ -166,3 +166,15 @@ dialog::backdrop { background: rgba(27, 37, 64, .35); }
   .seal.stamp { animation: none; }
   .progress > i { transition: none; }
 }
+
+
+.print-only { display: none; }
+/* Bao cao xac minh khi in hoac luu PDF (UC16, UC17) */
+@media print {
+  body { background: #fff; }
+  .public-top, .tabs, form, .drop, .no-print, .lead, .public > h1 { display: none !important; }
+  .print-only { display: block; color: var(--mute); }
+  .public { padding: 0; max-width: none; }
+  .slip { border: 0; margin: 0; }
+  .seal.stamp { animation: none; }
+}

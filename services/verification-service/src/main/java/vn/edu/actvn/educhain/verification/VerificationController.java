@@ -49,7 +49,7 @@ class VerificationController {
         return service.byShare(token, new VerificationService.Caller("SHARE", clientIp(req), null));
     }
 
-    // ----- UC16: API xac minh hang loat cho doi tac -----
+    // ----- UC18: API xac minh hang loat cho doi tac -----
     record BulkItem(String code, String hash) {}
 
     record BulkRequest(List<BulkItem> items) {}
@@ -107,7 +107,7 @@ class VerificationController {
         return apiClients.setActive(id, f.active());
     }
 
-    // ----- UC19: thong ke xac minh -----
+    // ----- UC20: thong ke xac minh -----
     @GetMapping("/api/admin/verification-stats")
     @Transactional(readOnly = true)
     Map<String, Object> stats(@RequestParam(defaultValue = "30") int days) {

@@ -39,7 +39,7 @@ class Peers {
         return new InstitutionInfo(code, (String) m.get("name"), (String) m.get("mspId"), (String) m.get("status"));
     }
 
-    /** Xac thuc OTP cua lanh dao truoc khi ky (BR04). */
+    /** Xac thuc OTP cua lanh dao truoc khi ky (BR02). */
     void requireOtp(java.util.UUID userId, String otp) {
         if (otp == null || !otp.matches("\\d{6}")) throw ApiException.badRequest("OTP_INVALID", "Mã OTP phải gồm 6 chữ số");
         Map<String, Object> r = identity.post().uri("/internal/otp/verify").contentType(MediaType.APPLICATION_JSON)
@@ -66,7 +66,7 @@ class Peers {
 
     record TxResult(String txId, long blockNumber) {}
 
-    /** Thu hoi tren so cai - dong bo, that bai thi khong doi trang thai (UC12 luong 6a). */
+    /** Thu hoi tren so cai - dong bo, that bai thi khong doi trang thai (UC11 luong 4a). */
     TxResult ledgerRevoke(String hash, String reasonCode, String msp) {
         return ledger("/internal/ledger/revoke", Map.of("hash", hash, "reasonCode", reasonCode, "issuerMsp", msp));
     }

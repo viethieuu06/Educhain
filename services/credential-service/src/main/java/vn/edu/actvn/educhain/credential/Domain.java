@@ -109,6 +109,7 @@ class RevocationRequest {
     @ManyToOne(optional = false) @JoinColumn(name = "credential_id") Credential credential;
     @Column(name = "reason_code") String reasonCode;
     @Column(name = "reason_text") String reasonText;
+    @Column(name = "decision_no") String decisionNo;
     String status = Status.REQUESTED;
     @Column(name = "requested_by") String requestedBy;
     @Column(name = "decided_by") String decidedBy;

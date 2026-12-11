@@ -2,7 +2,7 @@
 import Seal from './Seal';
 import { RESULT, REVOKE_REASONS, date, dateTime } from '@/lib/format';
 
-/** Phieu ket qua xac minh (UC13-UC15). */
+/** Phieu ket qua xac minh (UC16, UC17, QT06). */
 export default function ResultSlip({ result }) {
   const meta = RESULT[result.result] || RESULT.NOT_FOUND;
   const c = result.credential;
@@ -10,6 +10,7 @@ export default function ResultSlip({ result }) {
   const sig = result.signature;
   return (
     <article className="slip" aria-live="polite">
+      <p className="print-only">Báo cáo xác minh văn bằng, hệ thống EduChain. Kiểm tra lúc {dateTime(result.checkedAt)}.</p>
       <Seal tone={meta.tone} ring={meta.ring} mark={meta.mark} />
       <h2>{meta.title}</h2>
       <p className="muted msg">{result.message}</p>
@@ -58,6 +59,13 @@ export default function ResultSlip({ result }) {
           </dl>
         </details>
       )}
+      <p className="no-print" style={{ marginTop: '1.25rem' }}>
+        <button className="btn quiet" onClick={() => {
+          document.querySelectorAll('.slip details').forEach((d) => { d.open = true; });
+          window.print();
+        }}>Tải báo cáo xác minh</button>
+        <span className="muted" style={{ marginLeft: '.75rem', fontSize: 13 }}>Chọn “Lưu dưới dạng PDF” trong hộp thoại in.</span>
+      </p>
     </article>
   );
 }

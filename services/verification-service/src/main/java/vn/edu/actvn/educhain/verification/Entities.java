@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Khach hang API xac minh hang loat (UC16) - chi luu SHA-256 cua khoa. */
+/** Khach hang API xac minh hang loat (UC04, UC18) - chi luu SHA-256 cua khoa. */
 @Entity
 @Table(name = "api_clients")
 class ApiClient {
@@ -27,7 +27,7 @@ class ApiClient {
     @Column(name = "created_at") Instant createdAt = Instant.now();
 }
 
-/** Nhat ky xac minh (NFR - truy vet; dung cho thong ke UC19). */
+/** Nhat ky xac minh (NFR - truy vet; dung cho thong ke UC20). */
 @Entity
 @Table(name = "verification_logs")
 class VerificationLog {

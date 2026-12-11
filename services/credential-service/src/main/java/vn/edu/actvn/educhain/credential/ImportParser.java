@@ -16,7 +16,7 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
- * Doc va kiem tra danh sach tot nghiep tu tep .xlsx/.csv (UC05, BR01).
+ * Doc va kiem tra danh sach tot nghiep tu tep .xlsx/.csv (UC06, BR01).
  * Dong tieu de bat buoc; ten cot khong phan biet hoa thuong va dau tieng Viet.
  */
 final class ImportParser {

@@ -33,7 +33,7 @@ function EditRow({ c, onSaved, onCancel }) {
   );
 }
 
-/** UC06-UC08: chi tiet dot cap, xem truoc, trinh duyet, phe duyet, phat hanh. */
+/** UC07-UC10: chi tiet dot cap, xem truoc, trinh duyet, phe duyet, phat hanh. */
 export default function BatchDetail({ params }) {
   const s = getSession();
   const [b, error, reload] = useLoad(() => api(`/api/batches/${params.id}`), [params.id]);

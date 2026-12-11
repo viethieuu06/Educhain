@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.List;
 import java.util.Map;
 
-/** Tep nhap co loi: tra ve danh sach loi theo dong, khong tao dot cap (UC05 luong 4a). */
+/** Tep nhap co loi: tra ve danh sach loi theo dong, khong tao dot cap (UC06 luong 3a). */
 class ImportFailedException extends RuntimeException {
     final List<ImportParser.RowError> errors;
 

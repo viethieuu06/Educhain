@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** Credential Service: mau van bang, dot cap, van bang, thu hoi, dinh chinh (UC04-UC08, UC12, UC17). */
+/** Credential Service: mau van bang, dot cap, van bang, thu hoi, dinh chinh (UC05-UC12). */
 @SpringBootApplication
 @EnableScheduling
 @EnableAsync

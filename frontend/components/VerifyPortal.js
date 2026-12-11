@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { ErrorNote, PublicTop } from './ui';
 import ResultSlip from './ResultSlip';
 
-/** Cong xac minh cong khai: theo ma (UC13) hoac theo tep PDF (UC14). */
+/** Cong xac minh cong khai: theo ma (UC16) hoac theo tep PDF (UC17). */
 export default function VerifyPortal() {
   const params = useSearchParams();
   const [tab, setTab] = useState('code');

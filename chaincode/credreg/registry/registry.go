@@ -143,7 +143,7 @@ func (r *Registry) Revoke(hash, reasonCode string) error {
 	return r.put("CRED_"+hash, rec)
 }
 
-// Replace danh dau van bang cu da duoc thay bang van bang dinh chinh (UC17).
+// Replace danh dau van bang cu da duoc thay bang van bang dinh chinh (UC12).
 func (r *Registry) Replace(oldHash, newHash string) error {
 	old, err := r.QueryRecord(oldHash)
 	if err != nil {

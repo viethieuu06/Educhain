@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kiem thu dau-cuoi EduChain qua API Gateway (QT01-QT06).
+Kiem thu dau-cuoi EduChain qua API Gateway (QT02-QT06, UC01-UC20).
 Yeu cau: he thong dang chay (docker compose hoac tung service), Python 3 + requests.
     python3 tools/smoke_test.py [--gateway http://localhost:8080] [--mails /duong/dan/mails.txt]
 Mat khau tam cua nguoi hoc duoc doc tu hop thu: mailpit (http://localhost:8025) hoac tep --mails.
@@ -86,7 +86,7 @@ admin = login("admin", "Admin@123")
 r = requests.get(f"{G}/internal/credentials/by-code/AAAA", headers=officer)
 check("Endpoint /internal khong lo ra qua gateway", r.status_code in (401, 403, 404), r.status_code)
 
-print("== QT01/UC05: nhap danh sach tot nghiep")
+print("== QT02/UC06: nhap danh sach tot nghiep")
 suffix = str(int(time.time()))[-6:]
 students = [(f"AT{suffix}{i}", name, f"sv{i}.{suffix}@example.com") for i, name in
             enumerate(["Nguyễn Văn An", "Trần Thị Bình", "Lê Hoàng Cường"], 1)]
@@ -107,13 +107,13 @@ detail = requests.get(f"{G}/api/batches/{bid}", headers=officer).json()
 creds = detail["credentials"]
 check("Dot cap co 3 van bang DRAFT", len(creds) == 3 and all(c["status"] == "DRAFT" for c in creds))
 
-print("== UC06: xem truoc va chinh sua")
+print("== UC07: xem truoc va chinh sua")
 r = requests.get(f"{G}/api/credentials/{creds[0]['id']}/preview", headers=officer)
 check("Ban xem truoc la PDF", r.status_code == 200 and r.content[:4] == b"%PDF", r.status_code)
 r = requests.put(f"{G}/api/credentials/{creds[2]['id']}", headers=officer, json={"major": "Công nghệ thông tin"})
 check("Sua nganh dao tao", r.status_code == 200 and r.json()["major"] == "Công nghệ thông tin", r.text[:200])
 
-print("== QT02/UC07: trinh duyet va phe duyet")
+print("== UC08, UC09: trinh duyet va phe duyet")
 r = requests.post(f"{G}/api/batches/{bid}/decision", headers=officer, json={"approve": True})
 check("Can bo khong duoc phe duyet -> 403", r.status_code == 403, r.status_code)
 r = requests.post(f"{G}/api/batches/{bid}/submit", headers=officer)
@@ -123,7 +123,7 @@ check("Khong sua duoc sau khi trinh", r.status_code == 409, r.status_code)
 r = requests.post(f"{G}/api/batches/{bid}/decision", headers=signer, json={"approve": True})
 check("Lanh dao phe duyet", r.status_code == 200 and r.json()["status"] == "APPROVED", r.text[:200])
 
-print("== QT03/UC08: ky so va ghi so cai")
+print("== UC10: ky so va ghi so cai")
 r = requests.post(f"{G}/api/batches/{bid}/issue", headers=signer, json={"otp": "000000"})
 check("OTP sai -> 401", r.status_code == 401, r.status_code)
 r = requests.post(f"{G}/api/batches/{bid}/issue", headers=signer, json={"otp": fresh_otp()})
@@ -135,7 +135,7 @@ creds = b.get("credentials") or requests.get(f"{G}/api/batches/{bid}", headers=s
 check("Moi van bang ISSUED co hash", all(c["status"] == "ISSUED" and len(c["sha256Hash"]) == 64 for c in creds))
 c0, c1 = creds[0], creds[1]
 
-print("== QT05/UC13-14: xac minh")
+print("== QT03/UC16-17: xac minh")
 r = requests.get(f"{G}/api/verify/code/{c0['verifyCode']}")
 v = r.json()
 check("Xac minh theo ma -> VALID", v.get("result") == "VALID", json.dumps(v)[:300])
@@ -154,7 +154,7 @@ tampered = pdf.replace(b"/Producer", b"/Producxr", 1) if b"/Producer" in pdf els
 v = requests.post(f"{G}/api/verify/file", files={"file": ("vb.pdf", tampered, "application/pdf")}).json()
 check("Tep bi sua -> TAMPERED", v.get("result") == "TAMPERED", json.dumps(v)[:300])
 
-print("== UC09-11: vi van bang va chia se")
+print("== QT06/UC13-14: vi van bang va chia se")
 time.sleep(5)
 mails = read_mails()
 m = re.search(r"Tên đăng nhập: " + students[0][0] + r"\s+Mật khẩu tạm: (\S+)", mails)
@@ -176,7 +176,7 @@ if m:
     r = requests.get(f"{G}/api/verify/share/{link['token']}")
     check("Lien ket da thu hoi -> 410", r.status_code == 410, r.status_code)
 
-    print("== UC17: dinh chinh")
+    print("== QT05/UC15, UC12: chinh sua va cap lai")
     r = requests.post(f"{G}/api/wallet/corrections", headers=holder, json={
         "credentialId": c0["id"], "fieldName": "fullName", "requestedValue": "Nguyễn Văn Ân",
         "explanation": "Sai dấu trong họ tên so với giấy khai sinh"})
@@ -200,10 +200,13 @@ if m:
     check("Van bang moi VALID voi ho ten da dinh chinh",
           v.get("result") == "VALID" and v["credential"]["fullName"] == "Nguyễn Văn Ân", json.dumps(v)[:300])
 
-print("== QT04/UC12: thu hoi")
+print("== QT04/UC11: thu hoi")
 v = requests.get(f"{G}/api/verify/code/{c1['verifyCode']}").json()   # nap cache truoc
 r = requests.post(f"{G}/api/revocations", headers=officer, json={
     "credentialId": c1["id"], "reasonCode": "FRAUD", "reasonText": "Phát hiện gian lận hồ sơ tốt nghiệp"})
+check("Thieu so quyet dinh thu hoi -> 400 (BR07)", r.status_code == 400, r.status_code)
+r = requests.post(f"{G}/api/revocations", headers=officer, json={
+    "credentialId": c1["id"], "reasonCode": "FRAUD", "reasonText": "Phát hiện gian lận hồ sơ tốt nghiệp", "decisionNo": f"{suffix}/QĐ-TH"})
 check("Can bo de nghi thu hoi", r.status_code == 201, r.text[:200])
 rev = r.json()
 r = requests.post(f"{G}/api/revocations/{rev['id']}/decision", headers=signer, json={"approve": True, "otp": fresh_otp()})
@@ -212,10 +215,10 @@ time.sleep(3)
 v = requests.get(f"{G}/api/verify/code/{c1['verifyCode']}").json()
 check("Xac minh sau thu hoi -> REVOKED (cache da xoa)", v.get("result") == "REVOKED", json.dumps(v)[:300])
 r = requests.post(f"{G}/api/revocations", headers=officer, json={
-    "credentialId": c1["id"], "reasonCode": "ERROR", "reasonText": "Thu hồi lần hai để kiểm tra"})
+    "credentialId": c1["id"], "reasonCode": "ERROR", "reasonText": "Thu hồi lần hai để kiểm tra", "decisionNo": "1/QĐ"})
 check("Khong thu hoi lan hai (BR08)", r.status_code == 409, r.status_code)
 
-print("== UC16: API xac minh hang loat")
+print("== UC04, UC18: API xac minh hang loat")
 r = requests.post(f"{G}/api/admin/api-clients", headers=admin, json={"name": "Công ty ABC", "dailyLimit": 10})
 key = r.json().get("apiKey")
 check("ADMIN cap khoa API", r.status_code == 200 and key, r.text[:200])
@@ -229,7 +232,7 @@ for _ in range(3):
     r = requests.post(f"{G}/api/v1/verify/bulk", headers={"X-API-Key": key}, json=body)
 check("Vuot han muc ngay -> 429", r.status_code == 429, r.status_code)
 
-print("== UC18-19: nhat ky va thong ke")
+print("== UC19, UC20: nhat ky va thong ke")
 time.sleep(3)
 a = requests.get(f"{G}/api/audit", headers=signer).json()
 actions = {x["action"] for x in a.get("items", [])}

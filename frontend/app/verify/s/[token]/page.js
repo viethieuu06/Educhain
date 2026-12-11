@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { ErrorNote, PublicTop, useLoad } from '@/components/ui';
 import ResultSlip from '@/components/ResultSlip';
 
-/** UC15: nha tuyen dung mo lien ket nguoi hoc chia se. */
+/** QT06: nha tuyen dung mo lien ket nguoi hoc chia se. */
 export default function SharedCredential({ params }) {
   const [result, error, , loading] = useLoad(() => api(`/api/verify/share/${params.token}`, { anonymous: true }), [params.token]);
   return (

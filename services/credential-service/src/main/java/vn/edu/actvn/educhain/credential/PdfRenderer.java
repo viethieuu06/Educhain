@@ -22,7 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Sinh tep PDF van bang tu mau (UC06 xem truoc, UC08 phat hanh).
+ * Sinh tep PDF van bang tu mau (UC07 xem truoc, UC10 phat hanh).
  * Tep nhung credential.json (du lieu may doc duoc) va metadata EduChain-VerifyCode de Verification Service
  * phat hien tep bi sua (TAMPERED) khi gia tri bam khong khop.
  */
@@ -37,7 +37,12 @@ class PdfRenderer {
         this.json = json;
     }
 
-    record Input(Credential c, String institutionName, String degreeTitle, String decisionNo, String verifyUrl) {}
+    /** replacesSerial: so hieu van bang cu khi day la van bang thay the (UC12), nguoc lai null. */
+    record Input(Credential c, String institutionName, String degreeTitle, String decisionNo, String verifyUrl, String replacesSerial) {
+        Input(Credential c, String institutionName, String degreeTitle, String decisionNo, String verifyUrl) {
+            this(c, institutionName, degreeTitle, decisionNo, verifyUrl, null);
+        }
+    }
 
     byte[] render(Input in, boolean draft) throws IOException {
         Credential c = in.c();
@@ -78,24 +83,32 @@ class PdfRenderer {
 
                 text(cs, regular, 10, "Số hiệu: " + c.serialNo, 60, 70, dark);
                 text(cs, regular, 10, "Số vào sổ cấp văn bằng: " + c.registryNo, 60, 56, dark);
-                String code = "Mã xác minh: " + c.verifyCode;
+                // UC07: ban nhap khong mang ma xac minh, ma chi xuat hien tren ban phat hanh
+                String code = draft ? "Mã xác minh: cấp khi phát hành" : "Mã xác minh: " + c.verifyCode;
                 text(cs, bold, 11, code, w - 60 - bold.getStringWidth(code) / 1000 * 11, 70, red);
-                String url = in.verifyUrl();
-                text(cs, regular, 8, url, w - 60 - regular.getStringWidth(url) / 1000 * 8, 56, dark);
+                if (!draft) {
+                    String url = in.verifyUrl();
+                    text(cs, regular, 8, url, w - 60 - regular.getStringWidth(url) / 1000 * 8, 56, dark);
+                }
+                if (in.replacesSerial() != null) {
+                    center(cs, italic, 10, "Văn bằng này thay thế văn bằng số hiệu " + in.replacesSerial(), w, 108, red);
+                }
                 center(cs, italic, 10, "Văn bằng điện tử có chữ ký số của cơ sở đào tạo và được neo trên sổ cái blockchain EduChain",
                         w, 92, dark);
 
                 if (draft) watermark(cs, bold, w, h);
             }
 
-            embedJson(doc, c, in);
+            embedJson(doc, c, in, draft);
             PDDocumentInformation info = doc.getDocumentInformation();
             info.setTitle(in.degreeTitle() + " - " + c.fullName);
             info.setAuthor(in.institutionName());
             info.setCreator("EduChain");
             info.setCreationDate(Calendar.getInstance());
-            info.setCustomMetadataValue(META_VERIFY_CODE, c.verifyCode);
-            info.setCustomMetadataValue(META_CREDENTIAL_ID, c.id.toString());
+            if (!draft) {
+                info.setCustomMetadataValue(META_VERIFY_CODE, c.verifyCode);
+                info.setCustomMetadataValue(META_CREDENTIAL_ID, c.id.toString());
+            }
 
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             doc.save(out);
@@ -103,10 +116,11 @@ class PdfRenderer {
         }
     }
 
-    private void embedJson(PDDocument doc, Credential c, Input in) throws IOException {
+    private void embedJson(PDDocument doc, Credential c, Input in, boolean draft) throws IOException {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("credentialId", c.id);
-        data.put("verifyCode", c.verifyCode);
+        if (!draft) data.put("verifyCode", c.verifyCode);
+        if (in.replacesSerial() != null) data.put("replacesSerialNo", in.replacesSerial());
         data.put("institution", in.institutionName());
         data.put("institutionCode", c.institutionCode);
         data.put("degree", in.degreeTitle());

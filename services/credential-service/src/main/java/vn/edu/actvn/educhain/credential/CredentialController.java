@@ -44,7 +44,7 @@ class CredentialController {
         this.outbox = outbox;
     }
 
-    // ----- UC04: mau van bang -----
+    // ----- UC05: mau van bang -----
     @GetMapping("/templates")
     List<Map<String, Object>> templates() {
         CurrentUser u = CurrentUser.get().require(CurrentUser.OFFICER, CurrentUser.SIGNER, CurrentUser.ADMIN);
@@ -74,7 +74,7 @@ class CredentialController {
         return Views.template(t);
     }
 
-    // ----- UC05-UC08: dot cap -----
+    // ----- UC06-UC10: dot cap -----
     @PostMapping(value = "/batches/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, Object> importBatch(@RequestParam MultipartFile file, @RequestParam String templateCode,
@@ -169,18 +169,18 @@ class CredentialController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + name + "\"").body(bytes);
     }
 
-    // ----- UC12: thu hoi -----
+    // ----- UC11: thu hoi -----
     @GetMapping("/revocations")
     List<Map<String, Object>> revocations() {
         return revocations.list(CurrentUser.get());
     }
 
-    record RevocationRequestBody(UUID credentialId, String reasonCode, String reasonText) {}
+    record RevocationRequestBody(UUID credentialId, String reasonCode, String reasonText, String decisionNo) {}
 
     @PostMapping("/revocations")
     @ResponseStatus(HttpStatus.CREATED)
     Map<String, Object> requestRevocation(@RequestBody RevocationRequestBody r) {
-        return revocations.request(CurrentUser.get(), r.credentialId(), r.reasonCode(), r.reasonText());
+        return revocations.request(CurrentUser.get(), r.credentialId(), r.reasonCode(), r.reasonText(), r.decisionNo());
     }
 
     record RevocationDecision(boolean approve, String otp, String reason) {}
@@ -190,7 +190,7 @@ class CredentialController {
         return revocations.decide(CurrentUser.get(), id, d.approve(), d.otp(), d.reason());
     }
 
-    // ----- UC17: dinh chinh (phia can bo) -----
+    // ----- UC12: chinh sua, cap lai (phia can bo) -----
     @GetMapping("/corrections")
     List<Map<String, Object>> corrections() {
         return corrections.list(CurrentUser.get());
@@ -210,7 +210,7 @@ class CredentialController {
         return corrections.reject(CurrentUser.get(), id, r.note());
     }
 
-    // ----- Thong ke (UC19 - phan van bang) -----
+    // ----- Thong ke (UC20 - phan van bang) -----
     @GetMapping("/stats")
     Map<String, Object> stats() {
         return batches.stats(CurrentUser.get());

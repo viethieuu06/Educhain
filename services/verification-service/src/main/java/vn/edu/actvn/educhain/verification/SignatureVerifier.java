@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Kiem tra chu ky PAdES trong tep PDF (UC14 buoc 4): chu ky toan ven, ByteRange phu het tep
+ * Kiem tra chu ky PAdES trong tep PDF (UC17 buoc 4): chu ky toan ven, ByteRange phu het tep
  * (khong co noi dung chen them sau khi ky) va chung thu ky trung voi chung thu da dang ky cua CSDT.
  */
 @Component

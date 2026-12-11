@@ -4,7 +4,7 @@ import { api, getSession, hasRole, openPdf } from '@/lib/api';
 import { CRED_STATUS, REVOKE_REASONS, date } from '@/lib/format';
 import { ErrorNote, ReasonDialog, Tag } from '@/components/ui';
 
-/** Tra cuu van bang da phat hanh; can bo de nghi thu hoi tu day (UC12 buoc 1). */
+/** Tra cuu van bang da phat hanh; can bo de nghi thu hoi tu day (QT04 buoc 1). */
 export default function Credentials() {
   const s = getSession();
   const [q, setQ] = useState('');
@@ -55,8 +55,8 @@ export default function Credentials() {
       )}
       <ReasonDialog open={!!target} title="Đề nghị thu hồi văn bằng" label="Mô tả căn cứ thu hồi" confirmLabel="Gửi đề nghị" danger
         onClose={() => setTarget(null)}
-        onConfirm={async (text) => {
-          await api('/api/revocations', { json: { credentialId: target.id, reasonCode: reason, reasonText: text } });
+        onConfirm={async (text, form) => {
+          await api('/api/revocations', { json: { credentialId: target.id, reasonCode: reason, reasonText: text, decisionNo: form.decisionNo.value } });
           setInfo(`Đã gửi đề nghị thu hồi văn bằng của ${target.fullName}. Lãnh đạo cần xác nhận bằng OTP.`);
           setTarget(null);
         }}>
@@ -65,6 +65,7 @@ export default function Credentials() {
           <select value={reason} onChange={(e) => setReason(e.target.value)}>
             {Object.entries(REVOKE_REASONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></label>
+        <label className="field"><span>Số quyết định thu hồi</span><input name="decisionNo" placeholder="15/QĐ-HVM" required /></label>
       </ReasonDialog>
     </>
   );

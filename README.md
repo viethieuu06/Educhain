@@ -1,7 +1,7 @@
 # EduChain – Hệ thống xác minh văn bằng điện tử dựa trên Blockchain và kiến trúc Microservices
 
 Mã nguồn minh họa cho đồ án môn Phân tích thiết kế hệ thống (Học viện Kỹ thuật Mật mã).
-Bản này chạy được đủ các luồng chính QT01–QT06 đã phân tích trong báo cáo: nhập danh sách tốt nghiệp,
+Bản này chạy được đủ các quy trình QT01–QT06 và 20 use case đã phân tích trong báo cáo: nhập danh sách tốt nghiệp,
 phê duyệt, ký số PAdES, ghi giá trị băm lên sổ cái, xác minh theo mã, theo tệp PDF và theo liên kết
 chia sẻ, ví văn bằng, thu hồi, đính chính, API xác minh hàng loạt, nhật ký và thống kê.
 
@@ -29,7 +29,7 @@ educhain/
 │   ├── docker-compose.yml       Toàn bộ hệ thống + PostgreSQL, Kafka, Redis, MinIO, Mailpit
 │   └── fabric/README.md         Hướng dẫn chạy với mạng Fabric thật
 └── tools/
-    ├── smoke_test.py            Kiểm thử đầu–cuối 48 bước qua API Gateway
+    ├── smoke_test.py            Kiểm thử đầu–cuối 49 bước qua API Gateway
     └── totp.py                  In mã OTP cho tài khoản ký duyệt khi demo
 ```
 
@@ -94,35 +94,39 @@ mật khẩu tạm gửi qua email (xem trong Mailpit).
 ```bash
 mvn test                                         # 34 unit test Java
 cd chaincode/credreg && go test ./registry/      # 7 test quy tắc chaincode
-python3 tools/smoke_test.py                      # 48 bước đầu–cuối, cần hệ thống đang chạy và Mailpit
+python3 tools/smoke_test.py                      # 49 bước đầu–cuối, cần hệ thống đang chạy và Mailpit
 ```
 
-Kiểm thử đầu–cuối đi qua đủ QT01–QT06 cùng các trường hợp âm: chưa đăng nhập (401), sai vai trò (403),
+Kiểm thử đầu–cuối đi qua các quy trình QT02–QT06 cùng các trường hợp âm: chưa đăng nhập (401), sai vai trò (403),
 OTP sai, tệp nhập lỗi, sửa sau khi trình, tệp PDF bị sửa, xem văn bằng của người khác, thời hạn chia sẻ
-quá 30 ngày (BR09), liên kết đã thu hồi (410), thu hồi lần hai (BR08), sai khóa API (401), vượt hạn mức (429).
+quá 30 ngày (BR09), liên kết đã thu hồi (410), thiếu số quyết định thu hồi (BR07), thu hồi lần hai (BR08), sai khóa API (401), vượt hạn mức (429).
 
 ## Ánh xạ use case → API
+
+Số hiệu use case, quy trình (QT) và quy tắc nghiệp vụ (BR) theo đúng chương 3 của báo cáo.
 
 | Use case | API (qua Gateway) | Vai trò |
 |---|---|---|
 | UC01 Đăng nhập | `POST /api/auth/login`, `/refresh`, `/change-password` | Mọi người dùng |
-| UC02 Quản lý tài khoản | `GET/POST /api/users`, `PATCH /api/users/{id}/status` | ADMIN |
-| UC03 Quản lý cơ sở đào tạo | `POST /api/institutions/register`, `GET /api/institutions`, `POST /{id}/approve`, `/request-info`, `/suspend` | Công khai / ADMIN |
-| UC04 Mẫu văn bằng | `GET/POST /api/templates` | OFFICER |
-| UC05 Nhập danh sách | `POST /api/batches/import` (multipart) | OFFICER |
-| UC06 Xem trước, chỉnh sửa | `GET /api/credentials/{id}/preview`, `PUT/DELETE /api/credentials/{id}` | OFFICER |
-| UC07 Trình và phê duyệt | `POST /api/batches/{id}/submit`, `POST /api/batches/{id}/decision` | OFFICER / SIGNER |
-| UC08 Ký số và phát hành | `POST /api/batches/{id}/issue` `{otp}` → 202; `POST /{id}/retry` | SIGNER |
-| UC09 Xem ví | `GET /api/wallet/credentials`, `/{id}/file` | HOLDER |
-| UC10–11 Chia sẻ, thu hồi liên kết | `POST/GET /api/wallet/share-links`, `DELETE /{id}` | HOLDER |
-| UC12 Thu hồi văn bằng | `POST /api/revocations`, `POST /api/revocations/{id}/decision` `{approve, otp}` | OFFICER / SIGNER |
-| UC13 Xác minh theo mã | `GET /api/verify/code/{code}` | Công khai |
-| UC14 Xác minh theo tệp | `POST /api/verify/file` (multipart) | Công khai |
-| UC15 Xác minh qua liên kết | `GET /api/verify/share/{token}` | Công khai |
-| UC16 API hàng loạt | `POST /api/v1/verify/bulk` + header `X-API-Key`; `/api/admin/api-clients` | Đối tác / ADMIN |
-| UC17 Đính chính | `POST/GET /api/wallet/corrections`; `GET /api/corrections`, `POST /{id}/accept`, `/reject` | HOLDER / OFFICER |
-| UC18 Nhật ký | `GET /api/audit`, `GET /api/audit/verify-chain` | ADMIN, SIGNER |
-| UC19 Thống kê | `GET /api/stats`, `GET /api/admin/verification-stats` | ADMIN, OFFICER, SIGNER |
+| UC02 Quản lý tài khoản và phân quyền | `GET/POST /api/users`, `PATCH /api/users/{id}/status` | ADMIN |
+| UC03 Quản lý cơ sở đào tạo (QT01) | `POST /api/institutions/register`, `GET /api/institutions`, `POST /{id}/approve`, `/request-info`, `/suspend` | Công khai / ADMIN |
+| UC04 Quản lý API key đối tác | `GET/POST /api/admin/api-clients`, `PATCH /{id}` | ADMIN |
+| UC05 Quản lý mẫu văn bằng | `GET/POST /api/templates` | OFFICER |
+| UC06 Import dữ liệu tốt nghiệp | `POST /api/batches/import` (multipart, .xlsx/.csv) | OFFICER |
+| UC07 Tạo, sửa văn bằng nháp | `GET /api/credentials/{id}/preview`, `PUT/DELETE /api/credentials/{id}` | OFFICER |
+| UC08 Gửi duyệt đợt cấp bằng | `POST /api/batches/{id}/submit` | OFFICER |
+| UC09 Phê duyệt, từ chối đợt | `POST /api/batches/{id}/decision` `{approve, reason}` | SIGNER |
+| UC10 Ký số và phát hành | `POST /api/batches/{id}/issue` `{otp}` → 202; `POST /{id}/retry` | SIGNER |
+| UC11 Thu hồi văn bằng (QT04) | `POST /api/revocations` `{credentialId, reasonCode, reasonText, decisionNo}`, `POST /api/revocations/{id}/decision` `{approve, otp}` | OFFICER / SIGNER |
+| UC12 Chỉnh sửa, cấp lại văn bằng (QT05) | `GET /api/corrections`, `POST /{id}/accept` `{newSerialNo, newRegistryNo}`, `/reject` | OFFICER |
+| UC13 Xem và tải văn bằng | `GET /api/wallet/credentials`, `/{id}/file` | HOLDER |
+| UC14 Tạo link, mã QR chia sẻ (QT06) | `POST/GET /api/wallet/share-links`, `DELETE /{id}` | HOLDER |
+| UC15 Gửi yêu cầu chỉnh sửa | `POST/GET /api/wallet/corrections` | HOLDER |
+| UC16 Xác minh bằng mã, mã QR (QT03) | `GET /api/verify/code/{code}`, `GET /api/verify/share/{token}` | Công khai |
+| UC17 Xác minh bằng tệp (QT03) | `POST /api/verify/file` (multipart) | Công khai |
+| UC18 Xác minh qua API | `POST /api/v1/verify/bulk` + header `X-API-Key` | Hệ thống đối tác |
+| UC19 Xem nhật ký kiểm toán | `GET /api/audit`, `GET /api/audit/verify-chain` | ADMIN, SIGNER |
+| UC20 Thống kê, báo cáo | `GET /api/stats`, `GET /api/admin/verification-stats` | ADMIN, OFFICER, SIGNER |
 
 ## Khác biệt so với thiết kế trong báo cáo
 
@@ -138,10 +142,12 @@ quá 30 ngày (BR09), liên kết đã thu hồi (410), thu hồi lần hai (BR0
 | Mạng Fabric luôn bật | Chế độ `local` mặc định, chế độ `fabric` dùng Fabric Gateway SDK | Fabric cần cấu hình riêng |
 | Ba ứng dụng giao diện | Một ứng dụng Next.js gồm ba khu vực `/verify`, `/admin`, `/wallet` | Ít mã lặp |
 | CAPTCHA cổng công khai | Chỉ giới hạn tần suất theo IP tại Gateway (khoảng 30 lượt/phút) | Không cần dịch vụ CAPTCHA bên ngoài |
+| Đường dẫn tải có thời hạn (UC13) | Tải tệp trực tiếp qua phiên đăng nhập của người học | Không cần presigned URL |
+| Báo cáo xác minh PDF (UC16, UC17) | Trang kết quả có bản in, lưu PDF bằng hộp thoại in của trình duyệt | Không cần thư viện sinh báo cáo |
 
-Phần **bổ sung** so với báo cáo: chủ đề Kafka `credential.issued` (tự tạo tài khoản người học) và
+Báo cáo đã được cập nhật cho khớp các điểm trên. Phần **bổ sung** so với bản thiết kế ban đầu: chủ đề Kafka `credential.issued` (tự tạo tài khoản người học) và
 `audit.events`; chống dùng lại mã OTP; khóa tài khoản sau 5 lần sai mật khẩu hoặc OTP; Merkle proof cho từng
-văn bằng; chế độ lưu tệp cục bộ cho Storage Service.
+văn bằng; chế độ lưu tệp cục bộ cho Storage Service; CI bằng GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Chạy từng service không dùng Docker
 

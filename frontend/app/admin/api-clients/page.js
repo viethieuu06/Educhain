@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import { date } from '@/lib/format';
 import { ErrorNote, useLoad } from '@/components/ui';
 
-/** UC16: cap khoa API cho to chuc tuyen dung xac minh hang loat. */
+/** UC04: cap khoa API cho to chuc tuyen dung xac minh hang loat. */
 export default function ApiClients() {
   const [list, error, reload] = useLoad(() => api('/api/admin/api-clients'));
   const [created, setCreated] = useState(null);

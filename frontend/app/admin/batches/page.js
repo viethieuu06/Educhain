@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { api, getSession, hasRole } from '@/lib/api';
 import { BATCH_STATUS, date } from '@/lib/format';
 import { ErrorNote, Tag, useLoad } from '@/components/ui';
+import { downloadCsv } from '@/lib/csv';
 
 function ImportForm({ onCancel }) {
   const router = useRouter();
@@ -34,6 +35,11 @@ function ImportForm({ onCancel }) {
       </div>
       <label className="field"><span>Tệp danh sách</span><input type="file" name="file" accept=".xlsx,.csv" required /></label>
       <ErrorNote error={error} />
+      {error?.body?.errors?.length > 0 && (
+        <p><button type="button" className="btn small quiet"
+          onClick={() => downloadCsv('danh-sach-dong-loi.csv', ['Dòng', 'Cột', 'Lỗi'], error.body.errors.map((x) => [x.line, x.column, x.message]))}>
+          Tải danh sách dòng lỗi</button></p>
+      )}
       <div className="row">
         <button className="btn" disabled={busy}>{busy ? 'Đang kiểm tra tệp…' : 'Tạo đợt cấp'}</button>
         <button type="button" className="btn quiet" onClick={onCancel}>Đóng</button>

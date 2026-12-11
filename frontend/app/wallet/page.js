@@ -137,7 +137,7 @@ function CredentialBlock({ c, links, onChange }) {
   );
 }
 
-/** UC09-UC11, UC17: vi van bang cua nguoi hoc. */
+/** UC13-UC15: vi van bang cua nguoi hoc. */
 export default function Wallet() {
   const router = useRouter();
   const [session, setS] = useState(null);

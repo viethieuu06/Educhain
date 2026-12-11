@@ -45,7 +45,7 @@ spring:
           predicates:
             - Path=/api/verify/**
           filters:
-            # UC13-UC15: khoang 30 luot/phut moi IP (NFR06), chong do quet ma xac minh
+            # UC16, UC17: khoang 30 luot/phut moi IP (NFR06), chong do quet ma xac minh
             - name: RequestRateLimiter
               args:
                 key-resolver: "#{@clientIpKeyResolver}"

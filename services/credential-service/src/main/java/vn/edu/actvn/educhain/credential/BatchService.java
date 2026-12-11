@@ -13,7 +13,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Nghiep vu dot cap: nhap danh sach, chinh sua, trinh duyet, phe duyet, phat hanh (UC05-UC08). */
+/** Nghiep vu dot cap: nhap danh sach, chinh sua, trinh duyet, phe duyet, phat hanh (UC06-UC10). */
 @Service
 class BatchService {
     private final TemplateRepository templates;
@@ -74,7 +74,7 @@ class BatchService {
         return c;
     }
 
-    // ---------- UC05: nhap danh sach ----------
+    // ---------- UC06: nhap danh sach ----------
 
     @Transactional
     Map<String, Object> importBatch(CurrentUser u, String templateCode, String decisionNo, LocalDate decisionDate,
@@ -142,7 +142,7 @@ class BatchService {
         throw new IllegalStateException("Không sinh được mã xác minh duy nhất");
     }
 
-    // ---------- UC06: chinh sua, xem truoc ----------
+    // ---------- UC07: chinh sua, xem truoc ----------
 
     record CredentialEdit(String fullName, LocalDate dateOfBirth, String email, String major, String classification,
                           Integer graduationYear, String serialNo, String registryNo) {}
@@ -195,10 +195,15 @@ class BatchService {
         Credential c = credentialFor(u, id);
         Peers.InstitutionInfo inst = peers.institution(c.institutionCode);
         return renderer.render(new PdfRenderer.Input(c, inst.name(), c.batch.template.degreeTitle, c.batch.decisionNo,
-                verifyUrl(c.verifyCode)), true);
+                verifyUrl(c.verifyCode), replacesSerial(c)), true);
     }
 
-    // ---------- UC07: trinh duyet va phe duyet ----------
+    /** So hieu van bang bi thay the, de in ghi chu tren van bang thay the (UC12). */
+    String replacesSerial(Credential c) {
+        return c.replacesId == null ? null : credentials.findById(c.replacesId).map(o -> o.serialNo).orElse(null);
+    }
+
+    // ---------- UC08, UC09: trinh duyet va phe duyet ----------
 
     @Transactional
     Map<String, Object> submit(CurrentUser u, UUID id) {
@@ -246,14 +251,14 @@ class BatchService {
         credentials.findByBatchIdOrderBySerialNo(b.id).forEach(c -> c.status = status);
     }
 
-    // ---------- UC08: phat hanh ----------
+    // ---------- UC10: phat hanh ----------
 
     /** Xac thuc OTP, kiem tra CSDT dang hoat dong (BR10) roi chuyen dot sang ISSUING; ky so chay bat dong bo. */
     @Transactional
     Map<String, Object> startIssue(CurrentUser u, UUID id, String otp) {
         u.require(CurrentUser.SIGNER);
         IssuanceBatch b = batchFor(u, id);
-        if (!Status.APPROVED.equals(b.status)) throw ApiException.conflict("BATCH_STATE", "Chỉ phát hành đợt đã được phê duyệt (BR04)");
+        if (!Status.APPROVED.equals(b.status)) throw ApiException.conflict("BATCH_STATE", "Chỉ phát hành đợt đã được phê duyệt (BR02)");
         peers.requireOtp(u.id(), otp);
         Peers.InstitutionInfo inst = peers.institution(b.institutionCode);
         if (!"ACTIVE".equals(inst.status())) throw ApiException.forbidden("Cơ sở đào tạo đang bị tạm ngừng, không thể phát hành (BR10)");

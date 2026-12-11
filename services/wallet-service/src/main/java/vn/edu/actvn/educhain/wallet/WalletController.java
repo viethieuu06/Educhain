@@ -33,7 +33,7 @@ class WalletController {
         return CurrentUser.get().require(CurrentUser.HOLDER);
     }
 
-    // ----- UC09: xem vi van bang -----
+    // ----- UC13: xem va tai van bang -----
     @GetMapping("/api/wallet/credentials")
     List<Map<String, Object>> list() {
         return credentials.mine(holder());
@@ -47,7 +47,7 @@ class WalletController {
                 .body(credentials.file(id));
     }
 
-    // ----- UC10/UC11: tao va thu hoi lien ket chia se -----
+    // ----- UC14: tao va huy lien ket chia se -----
     record NewLink(UUID credentialId, Integer days) {}
 
     @PostMapping("/api/wallet/share-links")
@@ -105,7 +105,7 @@ class WalletController {
         return m;
     }
 
-    // ----- UC17: yeu cau dinh chinh -----
+    // ----- UC15: yeu cau chinh sua -----
     record CorrectionBody(UUID credentialId, String fieldName, String requestedValue, String explanation) {}
 
     @PostMapping("/api/wallet/corrections")

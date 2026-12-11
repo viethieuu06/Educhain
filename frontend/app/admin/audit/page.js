@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { api, getSession, hasRole } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import { ErrorNote, useLoad } from '@/components/ui';
+import { downloadCsv } from '@/lib/csv';
 
 const ACTIONS = {
   LOGIN: 'Đăng nhập', IMPORT_BATCH: 'Nhập danh sách', EDIT_CREDENTIAL: 'Sửa văn bằng nháp', DELETE_CREDENTIAL: 'Xóa văn bằng nháp',
@@ -13,7 +14,7 @@ const ACTIONS = {
   CREATE_TEMPLATE: 'Tạo mẫu văn bằng',
 };
 
-/** UC18: tra cuu nhat ky; ADMIN kiem tra toan ven chuoi bam. */
+/** UC19: tra cuu nhat ky; ADMIN kiem tra toan ven chuoi bam. */
 export default function Audit() {
   const s = getSession();
   const [filter, setFilter] = useState({ action: '', actor: '', from: '', to: '', page: 0 });
@@ -26,7 +27,13 @@ export default function Audit() {
     <>
       <div className="page-head">
         <div><h1>Nhật ký hệ thống</h1><p>Chỉ ghi thêm; mỗi bản ghi mang giá trị băm của bản ghi trước nên mọi sửa xóa đều bị phát hiện.</p></div>
-        {hasRole(s, 'ADMIN') && <button className="btn quiet" onClick={async () => setChain(await api('/api/audit/verify-chain'))}>Kiểm tra toàn vẹn</button>}
+        <div className="row">
+          <button className="btn quiet" disabled={!data?.items?.length}
+            onClick={() => downloadCsv('nhat-ky.csv', ['Thời điểm', 'Thao tác', 'Người thực hiện', 'Cơ sở', 'Đối tượng', 'Mã đối tượng', 'Chi tiết', 'Giá trị băm'],
+              data.items.map((a) => [a.time, ACTIONS[a.action] || a.action, a.actor, a.institutionCode, a.objectType, a.objectId, a.detail, a.entryHash]))}>
+            Xuất CSV</button>
+          {hasRole(s, 'ADMIN') && <button className="btn quiet" onClick={async () => setChain(await api('/api/audit/verify-chain'))}>Kiểm tra toàn vẹn</button>}
+        </div>
       </div>
       {chain && <div className={`note ${chain.intact ? 'ok' : 'error'}`}>{chain.intact ? `Chuỗi ${chain.entries} bản ghi toàn vẹn.` : `Chuỗi bị phá vỡ tại bản ghi #${chain.brokenAtId}.`}</div>}
       <form className="row" style={{ marginBottom: '1rem', alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); setApplied({ ...filter, page: 0 }); }}>
