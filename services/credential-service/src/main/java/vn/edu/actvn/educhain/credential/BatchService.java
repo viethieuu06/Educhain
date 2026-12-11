@@ -269,7 +269,7 @@ class BatchService {
         return Views.batch(b);
     }
 
-    /** Thu lai dot FAILED (ky so hoac ghi so cai that bai) - UC10 luong 5b. */
+    /** Thu lai dot FAILED (ky so hoac ghi so cai that bai) - UC10 luong 5a. */
     @Transactional
     Map<String, Object> retry(CurrentUser u, UUID id) {
         u.require(CurrentUser.SIGNER);
